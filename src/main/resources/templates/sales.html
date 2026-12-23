@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Import sales', 'sales', ~{::main})}">
-<main>
+<main id="content">
   <h1>Import sales</h1>
   <p class="notice notice-error" role="alert" th:if="${error}" th:text="${error}"></p>
-  <p class="notice" role="status" th:if="${result}" th:classappend="${result.badRows.isEmpty()} ? 'notice-ok' : 'notice-warn'"
-     th:text="|Imported ${result.imported}, skipped ${result.alreadyStored} already stored, found ${result.badRows.size()} bad.|"></p>
+  <p class="notice" role="status" th:if="${result}" th:classappend="${result.badRows.isEmpty()} ? 'notice-ok' : 'notice-warn'"><span th:text="|Imported ${result.imported}, skipped ${result.alreadyStored} already stored, found ${result.badRows.size()} bad.|"></span>
+    <a th:if="${result.imported > 0}" th:href="@{/report}">See the report</a></p>
   <section class="card" th:if="${result != null and !result.badRows.isEmpty()}">
     <h2>Rows to fix</h2>
     <p class="muted">Correct these in your file and import it again. Rows already stored are skipped.</p>
@@ -13,13 +13,26 @@
       <tbody><tr th:each="b : ${result.badRows}"><td th:text="|Line ${b.line}|"></td><td class="strong" th:text="${b.reason}"></td><td class="muted" th:text="${b.row}"></td></tr></tbody>
     </table></div>
   </section>
-  <form class="card stack" method="post" enctype="multipart/form-data" th:action="@{/sales}">
-    <label class="drop" data-drop>
-      <input type="file" name="file" accept=".csv,text/csv" required>
-      <strong data-file-name>Choose a CSV file or drop it here</strong>
-      <span class="hint">sale_ref, sold_on, product, customer, quantity, unit_price</span>
-    </label>
-    <button class="primary">Import sales</button>
-  </form>
+  <div class="import">
+    <form class="card stack" method="post" enctype="multipart/form-data" th:action="@{/sales}">
+      <label class="drop" data-drop>
+        <input type="file" name="file" accept=".csv,text/csv" required>
+        <strong data-file-name>Choose a CSV file or drop it here</strong>
+        <span class="hint">Up to 2 MB. Importing the same sale twice is safe.</span>
+      </label>
+      <button class="primary">Import sales</button>
+    </form>
+    <section class="card">
+      <h2>Columns the file needs</h2>
+      <dl class="file-columns">
+        <div><dt>sale_ref</dt><dd>Invoice number</dd></div>
+        <div><dt>sold_on</dt><dd>Date like 2026-12-31</dd></div>
+        <div><dt>product</dt><dd>Name, exactly as in the app</dd></div>
+        <div><dt>customer</dt><dd>Name, exactly as in the app</dd></div>
+        <div><dt>quantity</dt><dd>Whole number above 0</dd></div>
+        <div><dt>unit_price</dt><dd>Price of one, like 500.00</dd></div>
+      </dl>
+    </section>
+  </div>
 </main>
 </html>

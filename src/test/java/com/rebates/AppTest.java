@@ -231,6 +231,7 @@ class AppTest {
                 ("\uFEFF" + HEADER + "A,2026-01-01,CRM Pro Licence,Asha Infotech,1,10\r\nB,2026-01-01\r\n,,,,,\r\n").getBytes("UTF-8"));
         web.perform(multipart("/sales").file(file)).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Imported 1, skipped 0 already stored, found 2 bad.")))
+                .andExpect(content().string(containsString("See the report")))
                 .andExpect(content().string(containsString("Has 2 columns instead of 6")));
     }
 

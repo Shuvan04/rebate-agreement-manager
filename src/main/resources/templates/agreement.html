@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${agreement.name}, 'agreements', ~{::main})}">
-<main th:with="status=${agreement.status.name()}">
+<main id="content" th:with="status=${agreement.status.name()}">
   <div class="title-row">
     <div><h1 th:text="${agreement.name}"></h1>
       <p class="muted" th:text="|${agreement.customer.name}, ${#temporals.format(agreement.startDate, 'd MMM yyyy')} to ${#temporals.format(agreement.endDate, 'd MMM yyyy')}|"></p></div>
@@ -42,7 +42,7 @@
       <h3>Rebate levels</h3>
       <ol class="steps">
         <li th:each="s : ${steps}" th:classappend="${s.filled > 0} ? 'reached'">
-          <span th:text="|Above ${@fmt.money(s.level.from)}|"></span><strong th:text="${@fmt.percent(s.level.percent)}"></strong>
+          <span th:text="|Above ₹${@fmt.amount(s.level.from)}|"></span><strong th:text="${@fmt.percent(s.level.percent)}"></strong>
           <span class="bar" aria-hidden="true"><span th:style="|width: ${s.filled}%|"></span></span></li>
       </ol>
     </section>

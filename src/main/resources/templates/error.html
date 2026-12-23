@@ -1,8 +1,10 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Problem', '', ~{::main})}">
-<main>
-  <h1 th:text="${status == 404 ? 'Not found' : 'That did not work'}"></h1>
-  <p class="notice notice-error" role="alert" th:text="${message} ?: (${status == 404} ? 'There is no page at this address.' : (${status >= 500} ? 'Something went wrong. Check that MySQL is running, then try again.' : 'That request was not accepted. Go back and try again.'))"></p>
-  <p><a th:href="@{/agreements}">Back to agreements</a></p>
+<main id="content">
+  <section class="card stack message">
+    <h1 th:text="${status == 404 ? 'Not found' : 'That did not work'}"></h1>
+    <p role="alert" th:text="${message} ?: (${status == 404} ? 'There is no page at this address.' : (${status >= 500} ? 'Something went wrong. Check that MySQL is running, then try again.' : 'That request was not accepted. Go back and try again.'))"></p>
+    <a class="button primary" th:href="@{/agreements}">Go to Agreements</a>
+  </section>
 </main>
 </html>

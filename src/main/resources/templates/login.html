@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Log in', 'login', ~{::main})}">
-<main>
+<main id="content">
   <form class="card stack login" method="post" th:action="@{/login}">
-    <h1>Log in</h1>
+    <h1>Log in to Rebate Manager</h1>
     <p class="notice notice-error" role="alert" th:if="${param.error}">Wrong user name or password.</p>
     <label class="field">User name <input name="user" autocomplete="username" autocapitalize="none" required autofocus></label>
     <label class="field">Password <input type="password" name="password" autocomplete="current-password" required></label>

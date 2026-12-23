@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Rebate report', 'report', ~{::main})}">
-<main>
+<main id="content">
   <h1>Rebate report</h1>
   <dl class="stats" th:unless="${report.customers.isEmpty()}" th:with="t=${report.total}">
     <div class="card"><dt>Rebate owed</dt><dd th:text="${@fmt.money(t.rebate)}"></dd></div>
