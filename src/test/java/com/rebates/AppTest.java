@@ -111,6 +111,8 @@ class AppTest {
         // The same ₹12,00,000 of sales: ₹36,000 at the top rate, ₹16,000 with each rate on its own part.
         web.perform(get("/api/report")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.customers", hasSize(3)))
+                .andExpect(jsonPath("$.total.rebate").value(52000.0))
+                .andExpect(jsonPath("$.total.profitLeft").value(786000.0))
                 .andExpect(jsonPath("$.customers[0].customer").value("Asha Infotech"))
                 .andExpect(jsonPath("$.customers[0].sales").value(1200000.0))
                 .andExpect(jsonPath("$.customers[0].profit").value(410000.0))
@@ -142,6 +144,23 @@ class AppTest {
         approve(ASHA);
         web.perform(get("/api/report")).andExpect(jsonPath("$.agreements[0].sales").value(600000.0))
                 .andExpect(jsonPath("$.agreements[0].rebate").value(12000.0));
+    }
+
+    @Test
+    void showsHowFarSalesAreThroughTheLevels() throws Exception {
+        importCsv(HEADER + "A,2026-06-01,CRM Pro Licence,Asha Infotech,1,750000\n");
+        web.perform(get("/agreements/1")).andExpect(content().string(containsString("width: 100%")))
+                .andExpect(content().string(containsString("width: 50%"))).andExpect(content().string(containsString("width: 0%")))
+                .andExpect(content().string(containsString("3% starts above ₹10,00,000.00, which is ₹2,50,000.00 away.")));
+    }
+
+    @Test
+    void saysWhatJustHappened() throws Exception {
+        for (String[] step : new String[][] {{"submit", "Submitted."}, {"reject", "Rejected."}, {"reopen", "Back to draft."}, {"submit", "Submitted."}, {"approve", "Approved."}}) {
+            web.perform(post("/agreements/1/" + step[0]).param("note", "Because")).andExpect(status().is3xxRedirection())
+                    .andExpect(flash().attribute("done", startsWith(step[1])));
+        }
+        web.perform(post("/agreements/1/submit")).andExpect(flash().attributeExists("error"));
     }
 
     @Test
@@ -224,7 +243,7 @@ class AppTest {
         web.perform(get("/agreements/{id}", id).param("amount", "12,00,000")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("₹16,000.00"))).andExpect(content().string(containsString("₹36,000.00")))
                 .andExpect(content().string(containsString("&lt;b&gt;Mine"))).andExpect(content().string(not(containsString("<b>Mine"))));
-        web.perform(get("/agreements/{id}/edit", id)).andExpect(content().string(containsString("value=\"500000\"")));
+        web.perform(get("/agreements/{id}/edit", id)).andExpect(content().string(containsString("value=\"5,00,000\"")));
 
         web.perform(post("/agreements").param("name", "Kept text").param("levelFrom", "abc").param("levelPercent", "3"))
                 .andExpect(status().isBadRequest()).andExpect(content().string(containsString("Kept text")))
@@ -235,7 +254,8 @@ class AppTest {
     void pagesHandleOddRequests() throws Exception {
         web.perform(get("/agreements/99")).andExpect(status().isNotFound()).andExpect(content().string(containsString("no agreement with number 99")));
         web.perform(get("/api/agreements/99")).andExpect(status().isNotFound());
-        web.perform(get("/agreements/1").param("amount", "-5")).andExpect(status().isOk()).andExpect(content().string(containsString("0 or more")));
+        web.perform(get("/agreements/1").param("amount", "-5")).andExpect(status().isOk()).andExpect(content().string(containsString("0 or more")))
+                .andExpect(content().string(containsString("value=\"-5\""))).andExpect(content().string(not(containsString("Rebate type</th>"))));
         web.perform(post("/agreements/1/submit").header("Sec-Fetch-Site", "cross-site")).andExpect(status().isForbidden());
         web.perform(get("/api/agreements/1")).andExpect(jsonPath("$.status").value("DRAFT"));
         web.perform(get("/api/rules")).andExpect(jsonPath("$", hasSize(2)));

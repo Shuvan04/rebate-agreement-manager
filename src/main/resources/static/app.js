@@ -1,4 +1,42 @@
-// Every page works without this file. It adds the level editor, drag and drop, and button feedback.
+// Every page works without this file. It adds the level editor, live comparison, drag and drop, and button feedback.
+
+// Group amounts the Indian way once they are typed: 1200000 becomes 12,00,000. The server accepts both.
+document.addEventListener('focusout', event => {
+  if (!event.target.matches('[data-amount]')) return;
+  const [, whole, paise = ''] = event.target.value.replaceAll(',', '').trim().match(/^(\d+)(\.\d+)?$/) ?? [];
+  if (whole) event.target.value = whole.replace(/(\d)(?=(\d\d)+\d$)/g, '$1,') + paise;
+});
+
+const compare = document.querySelector('[data-compare]');
+if (compare) {
+  const results = document.querySelector('[data-results]');
+  let timer, request;
+  compare.querySelector('button').hidden = true;
+  compare.addEventListener('submit', event => { event.preventDefault(); update(); });
+  compare.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(update, 150); });
+
+  // The server works out every rebate, so this shows its answer instead of repeating the rules here.
+  async function update() {
+    request?.abort();
+    if (!compare.elements.amount.value.trim()) {
+      results.classList.remove('loading');
+      results.innerHTML = '<p class="muted">Enter an amount to compare.</p>';
+      return;
+    }
+    const current = request = new AbortController();
+    results.classList.add('loading');
+    try {
+      const response = await fetch(`${location.pathname}?${new URLSearchParams(new FormData(compare))}`, { signal: current.signal });
+      const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+      results.innerHTML = page.querySelector('[data-results]').innerHTML;
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+      results.innerHTML = '<p class="notice notice-error">Could not compare. Check that the app is running, then reload the page.</p>';
+    }
+    results.classList.remove('loading');
+  }
+}
+
 const levels = document.querySelector('[data-levels]');
 if (levels) {
   const blank = levels.lastElementChild.cloneNode(true);
@@ -42,7 +80,7 @@ for (const drop of document.querySelectorAll('[data-drop]')) {
 // Show progress and stop double submits. Undone if the browser restores the page with Back.
 document.addEventListener('submit', event => {
   const button = event.target.querySelector('button:not([type=button])');
-  if (button) { button.disabled = true; button.classList.add('busy'); }
+  if (button && !event.defaultPrevented) { button.disabled = true; button.classList.add('busy'); }
 });
 addEventListener('pageshow', () => {
   for (const button of document.querySelectorAll('button.busy')) { button.disabled = false; button.classList.remove('busy'); }

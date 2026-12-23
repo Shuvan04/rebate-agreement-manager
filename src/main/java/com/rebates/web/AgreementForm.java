@@ -25,7 +25,7 @@ public record AgreementForm(String name, String customerId, List<String> product
     static AgreementForm of(Agreement a) {
         return new AgreementForm(a.name(), String.valueOf(a.customer().id()),
                 a.products().stream().map(p -> String.valueOf(p.id())).toList(), a.startDate().toString(),
-                a.endDate().toString(), a.rule(), a.levels().stream().map(l -> new Row(plain(l.from()), plain(l.percent()))).toList());
+                a.endDate().toString(), a.rule(), a.levels().stream().map(l -> new Row(Format.amount(l.from()), l.percent().stripTrailingZeros().toPlainString())).toList());
     }
 
     static AgreementForm of(MultiValueMap<String, String> sent) {
@@ -63,9 +63,5 @@ public record AgreementForm(String name, String customerId, List<String> product
         String digits = text.strip().replace(",", "");
         if (!digits.matches("-?\\d{1,20}(\\.\\d{1,10})?")) throw Problem.invalid("\"" + text + "\" is not a number");
         return new BigDecimal(digits);
-    }
-
-    private static String plain(BigDecimal value) {
-        return value.stripTrailingZeros().toPlainString();
     }
 }

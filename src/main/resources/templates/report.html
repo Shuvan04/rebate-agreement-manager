@@ -2,6 +2,11 @@
 <html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Rebate report', 'report', ~{::main})}">
 <main>
   <h1>Rebate report</h1>
+  <dl class="stats" th:unless="${report.customers.isEmpty()}" th:with="t=${report.total}">
+    <div class="card"><dt>Rebate owed</dt><dd th:text="${@fmt.money(t.rebate)}"></dd></div>
+    <div class="card"><dt>Profit left</dt><dd th:text="${@fmt.money(t.profitLeft)}" th:classappend="${t.profitLeft.signum() < 0} ? 'loss'"></dd></div>
+    <div class="card"><dt>Margin, before → after rebates</dt><dd th:text="|${@fmt.percent(t.marginPercent)} → ${@fmt.percent(t.marginLeftPercent)}|"></dd></div>
+  </dl>
   <section class="card">
     <h2>By customer</h2>
     <p class="muted">Margin is shown before → after the rebate.</p>

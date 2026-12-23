@@ -32,7 +32,7 @@ public class RebateReport {
         }
     }
 
-    public record Report(List<CustomerLine> customers, List<AgreementLine> agreements) {}
+    public record Report(CustomerLine total, List<CustomerLine> customers, List<AgreementLine> agreements) {}
 
     private record CustomerSales(int id, String name, BigDecimal sales, BigDecimal profit) {}
 
@@ -60,7 +60,10 @@ public class RebateReport {
                 .map(c -> new CustomerLine(c.name(), c.sales(), c.profit(), owed.stream()
                         .filter(line -> line.customerId() == c.id()).map(AgreementLine::rebate)
                         .reduce(new BigDecimal("0.00"), BigDecimal::add))).toList();
-        return new Report(customers, owed);
+        CustomerLine total = customers.stream().reduce(
+                new CustomerLine("All customers", BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO),
+                (a, b) -> new CustomerLine(a.customer(), a.sales().add(b.sales()), a.profit().add(b.profit()), a.rebate().add(b.rebate())));
+        return new Report(total, customers, owed);
     }
 
     /** What this customer bought of the agreement's products between its dates, both days included. */

@@ -37,12 +37,12 @@
       <p class="hint">Each rate starts once sales go above its amount.</p>
       <div class="levels" data-levels>
         <div class="level" th:each="row : ${form.levels}">
-          <label class="field">Sales above (₹) <input name="levelFrom" inputmode="decimal" th:value="${row.from}"></label>
+          <label class="field">Sales above (₹) <input name="levelFrom" inputmode="decimal" data-amount th:value="${row.from}"></label>
           <label class="field">Rate (%) <input name="levelPercent" inputmode="decimal" th:value="${row.percent}"></label>
           <button type="button" data-remove hidden aria-label="Remove this level">✕</button>
         </div>
         <div class="level">
-          <label class="field">Sales above (₹) <input name="levelFrom" inputmode="decimal"></label>
+          <label class="field">Sales above (₹) <input name="levelFrom" inputmode="decimal" data-amount></label>
           <label class="field">Rate (%) <input name="levelPercent" inputmode="decimal"></label>
           <button type="button" data-remove hidden aria-label="Remove this level">✕</button>
         </div>

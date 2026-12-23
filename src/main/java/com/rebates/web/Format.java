@@ -15,6 +15,13 @@ public class Format {
         return (amount.signum() < 0 ? "−₹" : "₹") + group(parts[0]) + "." + parts[1];
     }
 
+    /** For amounts people can edit: grouped like money, without the symbol or a pointless .00. */
+    public static String amount(BigDecimal value) {
+        String[] parts = value.toPlainString().split("\\.");
+        boolean whole = parts.length == 1 || parts[1].matches("0*");
+        return group(parts[0]) + (whole ? "" : "." + parts[1]);
+    }
+
     public String percent(BigDecimal value) {
         if (value == null) return "–";
         String digits = value.abs().stripTrailingZeros().toPlainString();

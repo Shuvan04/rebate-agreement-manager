@@ -7,11 +7,13 @@
     <span class="tag" th:classappend="${#strings.toLowerCase(status)}" th:text="${#strings.capitalize(#strings.toLowerCase(status))}"></span>
   </div>
   <p class="notice notice-error" role="alert" th:if="${error}" th:text="${error}"></p>
+  <p class="notice notice-ok" role="status" th:if="${done}" th:text="${done}"></p>
 
   <section class="card">
     <p class="muted" th:text="${status == 'APPROVED' ? 'Rebate owed so far' : 'Rebate if this is approved'}"></p>
     <p class="total" th:text="${@fmt.money(rebate)}"></p>
     <p class="muted" th:text="|on ${@fmt.money(covered)} of covered sales|"></p>
+    <p class="next" th:if="${next}" th:text="|${@fmt.percent(next.percent)} starts above ${@fmt.money(next.from)}, which is ${@fmt.money(next.from.subtract(covered))} away.|"></p>
   </section>
 
   <section class="card" th:if="${status != 'APPROVED'}">
@@ -37,29 +39,33 @@
         <div><dt>Products</dt><dd><span th:each="p, i : ${agreement.products}" th:text="${p.name + (i.last ? '' : ', ')}"></span></dd></div>
         <div><dt>Rebate type</dt><dd th:text="${rule.title}"></dd></div>
       </dl>
-      <div class="table-wrap"><table>
-        <thead><tr><th>Sales above</th><th class="n">Rate</th></tr></thead>
-        <tbody><tr th:each="l : ${agreement.levels}"><td th:text="${@fmt.money(l.from)}"></td><td class="n strong" th:text="${@fmt.percent(l.percent)}"></td></tr></tbody>
-      </table></div>
+      <h3>Rebate levels</h3>
+      <ol class="steps">
+        <li th:each="s : ${steps}" th:classappend="${s.filled > 0} ? 'reached'">
+          <span th:text="|Above ${@fmt.money(s.level.from)}|"></span><strong th:text="${@fmt.percent(s.level.percent)}"></strong>
+          <span class="bar" aria-hidden="true"><span th:style="|width: ${s.filled}%|"></span></span></li>
+      </ol>
     </section>
     <section class="card" id="compare">
       <h2>Compare rebate types</h2>
-      <form class="try" method="get" th:action="|/agreements/${agreement.id}#compare|">
-        <label class="field">If sales were (₹) <input name="amount" inputmode="decimal" required th:value="${#strings.replace(tried.toPlainString(), '.00', '')}"></label>
+      <form class="try" data-compare method="get" th:action="|/agreements/${agreement.id}#compare|">
+        <label class="field">If sales were (₹) <input name="amount" inputmode="decimal" autocomplete="off" data-amount required th:value="${amount}"></label>
         <button>Compare</button></form>
-      <p class="notice notice-error" role="alert" th:if="${amountError}" th:text="${amountError}"></p>
-      <div class="table-wrap"><table>
+      <div class="results" data-results aria-live="polite">
+      <p class="notice notice-error" th:if="${amountError}" th:text="${amountError}"></p>
+      <div class="table-wrap" th:if="${trials}"><table>
         <thead><tr><th>Rebate type</th><th class="n">Rebate</th></tr></thead>
         <tbody><tr th:each="t : ${trials}" th:classappend="${t.rule.name == agreement.rule} ? 'current'">
           <td><strong th:text="${t.rule.title}"></strong><span class="hint" th:text="${t.rule.description}"></span></td>
           <td class="n strong" th:text="${@fmt.money(t.rebate)}"></td></tr></tbody>
       </table></div>
+      </div>
     </section>
   </div>
 
   <section class="card">
     <h2>History</h2>
-    <ol class="history"><li th:each="h : ${history}">
+    <ol class="history"><li th:each="h : ${history}" th:classappend="${#strings.toLowerCase(h.status)}">
       <strong th:text="${#strings.capitalize(#strings.toLowerCase(h.status))}"></strong>
       <span class="muted" th:text="${#temporals.format(h.changedAt, 'd MMM yyyy, HH:mm')}"></span>
       <span class="note" th:if="${h.note}" th:text="${h.note}"></span></li></ol>
