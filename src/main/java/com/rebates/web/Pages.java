@@ -53,6 +53,9 @@ public class Pages {
         this.rules = rules;
     }
 
+    @GetMapping("/login")
+    String login() { return "login"; }
+
     @GetMapping("/")
     String home() { return "redirect:/agreements"; }
 

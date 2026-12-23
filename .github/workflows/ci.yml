@@ -21,3 +21,26 @@ jobs:
           java-version: "21"
           cache: maven
       - run: mvn --batch-mode verify
+      - name: Build the Docker image and log in to it
+        env:
+          APP_USER: tester
+          APP_PASSWORD: only-for-ci-tests
+          DB_URL: jdbc:mysql://127.0.0.1:3306/hosted?createDatabaseIfNotExist=true
+        run: |
+          docker build -t rebates .
+          if timeout 60 docker run --rm --network host -e DB_URL rebates > log 2>&1; then exit 1; fi
+          grep -q "Set APP_PASSWORD" log
+          start() {
+            docker run -d --name rebates --network host --memory 512m -e PORT=9000 -e APP_USER -e APP_PASSWORD -e DB_URL rebates
+            timeout 60 sh -c 'until curl -sf -o /dev/null http://localhost:9000/login; do sleep 1; done' || { docker logs rebates; exit 1; }
+          }
+          api() { curl -sf -u "$APP_USER:$APP_PASSWORD" "$@"; }
+          start
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:9000/api/report)" = 401
+          api -H 'Content-Type: text/csv' --data-binary @samples/sales.csv http://localhost:9000/api/sales
+          for id in 1 2; do for step in submit approve; do api -X POST http://localhost:9000/api/agreements/$id/$step; done; done
+          api http://localhost:9000/api/report | grep '"rebate":52000.00'
+          curl -sf -c cookies -d "user=$APP_USER&password=$APP_PASSWORD" http://localhost:9000/login
+          # The login must outlive the container, because hosts stop it when idle.
+          docker rm -f rebates && start
+          curl -sf -b cookies http://localhost:9000/report | grep 'Log out'

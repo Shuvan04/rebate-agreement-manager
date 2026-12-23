@@ -39,9 +39,10 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /** Runs the whole app on a real MySQL database that is separate from the one the app normally uses. */
-@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = "spring.datasource.url=${TEST_DB_URL:jdbc:mysql://localhost:3306/rebates_test?createDatabaseIfNotExist=true}")
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = {"rebates.password=", "spring.datasource.url=" + AppTest.DATABASE})
 @AutoConfigureMockMvc
 class AppTest {
+    static final String DATABASE = "${TEST_DB_URL:jdbc:mysql://localhost:3306/rebates_test?createDatabaseIfNotExist=true}";
     private static final String HEADER = "sale_ref,sold_on,product,customer,quantity,unit_price\n";
     private static final int ASHA = 1;
     private static final int METRO = 2;

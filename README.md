@@ -52,7 +52,7 @@ Then open http://localhost:8081. The app creates the `rebates` database with dem
 
 Set `DB_URL`, `DB_USER` and `DB_PASSWORD` if your MySQL differs from `localhost:3306`, `root`, no password. Set `PORT` if 8081 is busy.
 
-There is no login, so the app only accepts connections from your own computer. Add one before you set `SERVER_ADDRESS` to anything else.
+Without a password there is no login, and the app only accepts connections from your own computer.
 
 ## Change or add a rebate rule
 
@@ -94,4 +94,27 @@ curl -H 'Content-Type: text/csv' --data-binary @samples/sales.csv http://localho
 mvn verify
 ```
 
-`RebateRulesTest` checks every rule at and around each level. `AppTest` runs the whole app against MySQL, in a separate `rebates_test` database that it empties before every test; set `TEST_DB_URL` to use another. GitHub Actions runs both on every push.
+`RebateRulesTest` checks every rule at and around each level. `AppTest` runs the whole app against MySQL, in a separate `rebates_test` database that it empties before every test; set `TEST_DB_URL` to use another. `LoginTest` starts the app with a password and checks that nothing opens without it. On every push, GitHub Actions runs them all, then builds the Docker image and checks that it works.
+
+## Login
+
+Setting `APP_PASSWORD` (at least 12 characters) turns on the login for every page and the API. `APP_USER` defaults to `admin`. A login lasts 7 days and survives restarts, because its cookie is signed with a key kept in MySQL. Changing the password logs everyone out. API clients send the same details with each request: `curl -u admin https://.../api/report`. The app refuses to start without a password when other computers could reach it.
+
+## Put it online
+
+The `Dockerfile` runs the app on any host that supports Docker. For [Railway](https://railway.com), which can also run MySQL:
+
+1. Create a project and add a **MySQL** database. One database server can hold several apps, so an existing one works too.
+2. Add a service from this GitHub repository.
+3. Give that service these variables, plus `APP_PASSWORD`:
+
+   ```
+   DB_URL=jdbc:mysql://${{MySQL.MYSQLHOST}}:${{MySQL.MYSQLPORT}}/rebates?createDatabaseIfNotExist=true
+   DB_USER=${{MySQL.MYSQLUSER}}
+   DB_PASSWORD=${{MySQL.MYSQLPASSWORD}}
+   APP_USER=admin
+   ```
+
+4. In the service's **Settings**, set the builder to **Dockerfile** and the healthcheck path to `/login`, turn on **Serverless** so it sleeps when idle, and generate a domain.
+
+The rules are part of the image, so changing one online means pushing it to GitHub and deploying again.

@@ -48,6 +48,12 @@ CREATE TABLE IF NOT EXISTS agreement_history (
   FOREIGN KEY (agreement_id) REFERENCES agreements (id)
 );
 
+-- One random value that signs login cookies. Deleting it logs everyone out at the next start.
+CREATE TABLE IF NOT EXISTS login_key (
+  id     TINYINT  PRIMARY KEY,
+  secret CHAR(64) NOT NULL
+);
+
 -- sale_ref is unique so importing the same file twice adds nothing.
 CREATE TABLE IF NOT EXISTS sales (
   id          BIGINT AUTO_INCREMENT PRIMARY KEY,

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="light">
   <title th:text="|${title} · Rebate Manager|">Rebate Manager</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" th:href="@{/style.css}">
@@ -13,10 +13,11 @@
 <header class="topbar">
   <div class="topbar-inner">
     <a class="brand" th:href="@{/agreements}"><span class="brand-mark" aria-hidden="true">%</span><span class="brand-name">Rebate Manager</span></a>
-    <nav aria-label="Main">
+    <nav aria-label="Main" th:unless="${section == 'login'}">
       <a th:href="@{/agreements}" th:attr="aria-current=${section == 'agreements' ? 'page' : null}">Agreements</a>
       <a th:href="@{/sales}" th:attr="aria-current=${section == 'sales' ? 'page' : null}">Sales</a>
       <a th:href="@{/report}" th:attr="aria-current=${section == 'report' ? 'page' : null}">Report</a>
+      <form method="post" th:action="@{/logout}" th:if="${@login.signedIn()}"><button>Log out</button></form>
     </nav>
   </div>
 </header>
