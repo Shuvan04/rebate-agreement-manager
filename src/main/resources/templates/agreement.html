@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${agreement.name}, 'agreements', ~{::main})}">
+<main th:with="status=${agreement.status.name()}">
+  <div class="title-row">
+    <div><h1 th:text="${agreement.name}"></h1>
+      <p class="muted" th:text="|${agreement.customer.name}, ${#temporals.format(agreement.startDate, 'd MMM yyyy')} to ${#temporals.format(agreement.endDate, 'd MMM yyyy')}|"></p></div>
+    <span class="tag" th:classappend="${#strings.toLowerCase(status)}" th:text="${#strings.capitalize(#strings.toLowerCase(status))}"></span>
+  </div>
+  <p class="notice notice-error" role="alert" th:if="${error}" th:text="${error}"></p>
+
+  <section class="card">
+    <p class="muted" th:text="${status == 'APPROVED' ? 'Rebate owed so far' : 'Rebate if this is approved'}"></p>
+    <p class="total" th:text="${@fmt.money(rebate)}"></p>
+    <p class="muted" th:text="|on ${@fmt.money(covered)} of covered sales|"></p>
+  </section>
+
+  <section class="card" th:if="${status != 'APPROVED'}">
+    <h2 th:text="${status == 'DRAFT' ? 'Ready for approval?' : status == 'SUBMITTED' ? 'Waiting for a decision' : 'This was rejected'}"></h2>
+    <div class="actions" th:if="${status == 'DRAFT'}">
+      <form method="post" th:action="|/agreements/${agreement.id}/submit|"><button class="primary">Submit for approval</button></form>
+      <a class="button" th:href="|/agreements/${agreement.id}/edit|">Edit</a>
+    </div>
+    <div class="decide" th:if="${status == 'SUBMITTED'}">
+      <form method="post" th:action="|/agreements/${agreement.id}/approve|"><button class="primary">Approve</button></form>
+      <form class="reject" method="post" th:action="|/agreements/${agreement.id}/reject|">
+        <label class="field">Reason for rejecting <input name="note" maxlength="500" required></label><button>Reject</button></form>
+    </div>
+    <div class="actions" th:if="${status == 'REJECTED'}">
+      <form method="post" th:action="|/agreements/${agreement.id}/reopen|"><button class="primary">Change it back to a draft</button></form>
+    </div>
+  </section>
+
+  <div class="columns">
+    <section class="card">
+      <h2>Terms</h2>
+      <dl>
+        <div><dt>Products</dt><dd><span th:each="p, i : ${agreement.products}" th:text="${p.name + (i.last ? '' : ', ')}"></span></dd></div>
+        <div><dt>Rebate type</dt><dd th:text="${rule.title}"></dd></div>
+      </dl>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Sales above</th><th class="n">Rate</th></tr></thead>
+        <tbody><tr th:each="l : ${agreement.levels}"><td th:text="${@fmt.money(l.from)}"></td><td class="n strong" th:text="${@fmt.percent(l.percent)}"></td></tr></tbody>
+      </table></div>
+    </section>
+    <section class="card" id="compare">
+      <h2>Compare rebate types</h2>
+      <form class="try" method="get" th:action="|/agreements/${agreement.id}#compare|">
+        <label class="field">If sales were (₹) <input name="amount" inputmode="decimal" required th:value="${#strings.replace(tried.toPlainString(), '.00', '')}"></label>
+        <button>Compare</button></form>
+      <p class="notice notice-error" role="alert" th:if="${amountError}" th:text="${amountError}"></p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Rebate type</th><th class="n">Rebate</th></tr></thead>
+        <tbody><tr th:each="t : ${trials}" th:classappend="${t.rule.name == agreement.rule} ? 'current'">
+          <td><strong th:text="${t.rule.title}"></strong><span class="hint" th:text="${t.rule.description}"></span></td>
+          <td class="n strong" th:text="${@fmt.money(t.rebate)}"></td></tr></tbody>
+      </table></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>History</h2>
+    <ol class="history"><li th:each="h : ${history}">
+      <strong th:text="${#strings.capitalize(#strings.toLowerCase(h.status))}"></strong>
+      <span class="muted" th:text="${#temporals.format(h.changedAt, 'd MMM yyyy, HH:mm')}"></span>
+      <span class="note" th:if="${h.note}" th:text="${h.note}"></span></li></ol>
+  </section>
+</main>
+</html>

@@ -1,0 +1,11 @@
+sale_ref,sold_on,product,customer,quantity,unit_price
+INV-1001,2026-02-10,Endpoint Security Licence,Asha Infotech,1000,500.00
+INV-1002,2026-06-18,Cloud Backup Subscription,Asha Infotech,200,1500.00
+INV-1003,2026-11-05,CRM Pro Licence,Asha Infotech,200,2000.00
+INV-1004,2026-03-12,Endpoint Security Licence,Metro Systems,1000,500.00
+INV-1005,2026-07-22,Cloud Backup Subscription,Metro Systems,200,1500.00
+INV-1006,2026-10-30,CRM Pro Licence,Metro Systems,200,2000.00
+INV-1007,2026-09-14,Wi-Fi Router,Ravi Computers,40,2200.00
+INV-1008,2026-09-20,Legacy ERP Licence,Ravi Computers,2,9000.00
+INV-1009,31-10-2026,CRM Pro Licence,Asha Infotech,10,2000.00
+INV-1010,2026-11-12,Mechanical Keyboard,Ravi Computers,ten,1500.00

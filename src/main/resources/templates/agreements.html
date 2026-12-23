@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Agreements', 'agreements', ~{::main})}">
+<main>
+  <div class="title-row"><h1>Agreements</h1><a class="button primary" th:href="@{/agreements/new}">New agreement</a></div>
+  <section class="card">
+    <p class="empty" th:if="${agreements.isEmpty()}">No agreements yet.</p>
+    <div class="table-wrap rows" th:unless="${agreements.isEmpty()}"><table class="agreements">
+      <thead><tr><th>Agreement</th><th>Customer</th><th>Dates</th><th>Rebate type</th><th>Status</th></tr></thead>
+      <tbody>
+      <tr class="linked" th:each="a : ${agreements}">
+        <td><a th:href="@{/agreements/{id}(id=${a.id})}" th:text="${a.name}"></a></td>
+        <td th:text="${a.customer.name}"></td>
+        <td class="muted" th:text="|${#temporals.format(a.startDate, 'd MMM yyyy')} – ${#temporals.format(a.endDate, 'd MMM yyyy')}|"></td>
+        <td th:text="${rules[a.rule] ?: a.rule}"></td>
+        <td><span class="tag" th:classappend="${#strings.toLowerCase(a.status)}" th:text="${#strings.capitalize(#strings.toLowerCase(a.status))}"></span></td>
+      </tr>
+      </tbody>
+    </table></div>
+  </section>
+</main>
+</html>

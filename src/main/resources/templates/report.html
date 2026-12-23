@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Rebate report', 'report', ~{::main})}">
+<main>
+  <h1>Rebate report</h1>
+  <section class="card">
+    <h2>By customer</h2>
+    <p class="muted">Margin is shown before → after the rebate.</p>
+    <p class="empty" th:if="${report.customers.isEmpty()}">Import sales to see the report.</p>
+    <div class="table-wrap rows" th:unless="${report.customers.isEmpty()}"><table class="report">
+      <thead><tr><th>Customer</th><th class="n">Sales</th><th class="n">Profit</th><th class="n">Rebate owed</th><th class="n">Profit left</th><th class="n">Margin</th></tr></thead>
+      <tbody><tr th:each="c : ${report.customers}" th:with="loss=${c.profitLeft.signum() < 0 ? ' loss' : ''}">
+        <td th:text="${c.customer}"></td>
+        <td class="n" data-label="Sales" th:text="${@fmt.money(c.sales)}"></td>
+        <td class="n muted" data-label="Profit" th:text="${@fmt.money(c.profit)}"></td>
+        <td class="n strong" data-label="Rebate" th:text="${@fmt.money(c.rebate)}"></td>
+        <td class="n" data-label="Profit left" th:classappend="${loss}" th:text="${@fmt.money(c.profitLeft)}"></td>
+        <td class="n" data-label="Margin" th:classappend="${loss}" th:text="|${@fmt.percent(c.marginPercent)} → ${@fmt.percent(c.marginLeftPercent)}|"></td>
+      </tr></tbody>
+    </table></div>
+  </section>
+  <section class="card">
+    <h2>By approved agreement</h2>
+    <p class="empty" th:if="${report.agreements.isEmpty()}">Approve an agreement to see what it owes.</p>
+    <div class="table-wrap rows" th:unless="${report.agreements.isEmpty()}"><table class="owed">
+      <thead><tr><th>Agreement</th><th>Rebate type</th><th class="n">Covered sales</th><th class="n">Rebate owed</th></tr></thead>
+      <tbody><tr class="linked" th:each="a : ${report.agreements}">
+        <td><a th:href="@{/agreements/{id}(id=${a.id})}" th:text="${a.name}"></a></td>
+        <td th:text="${rules[a.rule] ?: a.rule}"></td>
+        <td class="n" data-label="Sales" th:text="${@fmt.money(a.sales)}"></td>
+        <td class="n strong" th:text="${@fmt.money(a.rebate)}"></td></tr></tbody>
+    </table></div>
+  </section>
+</main>
+</html>

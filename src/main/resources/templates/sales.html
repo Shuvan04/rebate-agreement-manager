@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page('Import sales', 'sales', ~{::main})}">
+<main>
+  <h1>Import sales</h1>
+  <p class="notice notice-error" role="alert" th:if="${error}" th:text="${error}"></p>
+  <p class="notice" role="status" th:if="${result}" th:classappend="${result.badRows.isEmpty()} ? 'notice-ok' : 'notice-warn'"
+     th:text="|Imported ${result.imported}, skipped ${result.alreadyStored} already stored, found ${result.badRows.size()} bad.|"></p>
+  <section class="card" th:if="${result != null and !result.badRows.isEmpty()}">
+    <h2>Rows to fix</h2>
+    <p class="muted">Correct these in your file and import it again. Rows already stored are skipped.</p>
+    <div class="table-wrap rows"><table class="bad">
+      <thead><tr><th>Line</th><th>Problem</th><th>Row</th></tr></thead>
+      <tbody><tr th:each="b : ${result.badRows}"><td th:text="|Line ${b.line}|"></td><td class="strong" th:text="${b.reason}"></td><td class="muted" th:text="${b.row}"></td></tr></tbody>
+    </table></div>
+  </section>
+  <form class="card stack" method="post" enctype="multipart/form-data" th:action="@{/sales}">
+    <label class="drop" data-drop>
+      <input type="file" name="file" accept=".csv,text/csv" required>
+      <strong data-file-name>Choose a CSV file or drop it here</strong>
+      <span class="hint">sale_ref, sold_on, product, customer, quantity, unit_price</span>
+    </label>
+    <button class="primary">Import sales</button>
+  </form>
+</main>
+</html>

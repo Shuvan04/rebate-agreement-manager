@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(${id == null ? 'New agreement' : 'Edit agreement'}, 'agreements', ~{::main})}">
+<main>
+  <h1 th:text="${id == null ? 'New agreement' : 'Edit agreement'}"></h1>
+  <p class="notice notice-error" role="alert" th:if="${error}" th:text="${error}"></p>
+  <form class="card stack" method="post" th:action="${id == null ? '/agreements' : '/agreements/' + id}">
+    <label class="field">Name <input name="name" maxlength="100" required th:value="${form.name}"></label>
+    <div class="pair">
+      <label class="field">Customer
+        <select name="customerId" required>
+          <option value="">Choose a customer</option>
+          <option th:each="c : ${customers}" th:value="${c.id}" th:text="${c.name}" th:selected="${form.customerId == '' + c.id}"></option>
+        </select></label>
+      <div class="pair">
+        <label class="field">Starts <input type="date" name="startDate" required th:value="${form.startDate}"></label>
+        <label class="field">Ends <input type="date" name="endDate" required th:value="${form.endDate}"></label>
+      </div>
+    </div>
+    <fieldset>
+      <legend>Products it covers</legend>
+      <div class="choices">
+        <label class="choice" th:each="p : ${products}">
+          <input type="checkbox" name="productIds" th:value="${p.id}" th:checked="${#lists.contains(form.productIds, '' + p.id)}">
+          <span th:text="${p.name}"></span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Rebate type</legend>
+      <div class="choices wide">
+        <label class="choice" th:each="r : ${rules}">
+          <input type="radio" name="rule" required th:value="${r.name}" th:checked="${form.rule == r.name}">
+          <span><strong th:text="${r.title}"></strong><span class="hint" th:text="${r.description}"></span></span></label>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Rebate levels</legend>
+      <p class="hint">Each rate starts once sales go above its amount.</p>
+      <div class="levels" data-levels>
+        <div class="level" th:each="row : ${form.levels}">
+          <label class="field">Sales above (₹) <input name="levelFrom" inputmode="decimal" th:value="${row.from}"></label>
+          <label class="field">Rate (%) <input name="levelPercent" inputmode="decimal" th:value="${row.percent}"></label>
+          <button type="button" data-remove hidden aria-label="Remove this level">✕</button>
+        </div>
+        <div class="level">
+          <label class="field">Sales above (₹) <input name="levelFrom" inputmode="decimal"></label>
+          <label class="field">Rate (%) <input name="levelPercent" inputmode="decimal"></label>
+          <button type="button" data-remove hidden aria-label="Remove this level">✕</button>
+        </div>
+      </div>
+      <button type="button" data-add hidden>Add a level</button>
+    </fieldset>
+    <div class="actions"><button class="primary">Save draft</button>
+      <a class="button" th:href="${id == null ? '/agreements' : '/agreements/' + id}">Cancel</a></div>
+  </form>
+</main>
+</html>
