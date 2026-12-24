@@ -18,7 +18,7 @@ public record AgreementForm(String name, String customerId, List<String> product
     public record Row(String from, String percent) {}
 
     static AgreementForm empty() {
-        String year = String.valueOf(LocalDate.now().getYear());
+        String year = String.valueOf(LocalDate.now(Format.INDIA).getYear());
         return new AgreementForm("", "", List.of(), year + "-01-01", year + "-12-31", "", List.of(new Row("0", "0")));
     }
 

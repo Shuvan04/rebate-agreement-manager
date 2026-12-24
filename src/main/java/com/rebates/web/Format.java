@@ -4,10 +4,22 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 /** Text formatting for the pages, used there as @fmt.money and so on. */
 @Component("fmt")
 public class Format {
+    /** The firm's own time zone. Hosts usually run on UTC, which is 5 hours 30 minutes behind it. */
+    static final ZoneId INDIA = ZoneId.of("Asia/Kolkata");
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("d MMM yyyy, HH:mm", Locale.ENGLISH).withZone(INDIA);
+
+    public String time(Instant moment) {
+        return TIME.format(moment);
+    }
+
     /** Indian grouping, for example ₹12,34,567.50. Java's own en_IN format groups by thousands only. */
     public String money(BigDecimal amount) {
         if (amount == null) return "–";

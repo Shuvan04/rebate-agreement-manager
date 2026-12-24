@@ -39,7 +39,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /** Runs the whole app on a real MySQL database that is separate from the one the app normally uses. */
-@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = {"rebates.password=", "spring.datasource.url=" + AppTest.DATABASE})
+@SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT, properties = {"rebates.password=", "spring.datasource.url=" + AppTest.DATABASE,
+        // The live database runs on UTC, so the tests do too, wherever they run.
+        "spring.datasource.hikari.connection-init-sql=SET time_zone = '+00:00'"})
 @AutoConfigureMockMvc
 class AppTest {
     static final String DATABASE = "${TEST_DB_URL:jdbc:mysql://localhost:3306/rebates_test?createDatabaseIfNotExist=true}";
@@ -162,6 +164,12 @@ class AppTest {
                     .andExpect(flash().attribute("done", startsWith(step[1])));
         }
         web.perform(post("/agreements/1/submit")).andExpect(flash().attributeExists("error"));
+    }
+
+    @Test
+    void showsHistoryInIndianTime() throws Exception {
+        db.sql("UPDATE agreement_history SET changed_at = '2026-12-23 19:34:00' WHERE agreement_id = 1").update();
+        web.perform(get("/agreements/1")).andExpect(content().string(containsString("24 Dec 2026, 01:04")));
     }
 
     @Test

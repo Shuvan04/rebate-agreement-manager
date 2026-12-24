@@ -9,14 +9,14 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
 @Transactional
 public class AgreementService {
-    public record Change(Status status, String note, LocalDateTime changedAt) {}
+    public record Change(Status status, String note, Instant changedAt) {}
 
     private final JdbcClient db;
     private final RebateRules rules;
@@ -51,8 +51,10 @@ public class AgreementService {
 
     @Transactional(readOnly = true)
     public List<Change> history(long id) {
-        return db.sql("SELECT status, note, changed_at FROM agreement_history WHERE agreement_id = ? ORDER BY id")
-                .param(id).query(Change.class).list();
+        // Counted in seconds, so the time zones of the database and this computer cannot shift it.
+        return db.sql("SELECT status, note, UNIX_TIMESTAMP(changed_at) FROM agreement_history WHERE agreement_id = ? ORDER BY id")
+                .param(id).query((rs, n) -> new Change(Status.valueOf(rs.getString(1)), rs.getString(2),
+                        Instant.ofEpochSecond(rs.getLong(3)))).list();
     }
 
     @Transactional(readOnly = true)

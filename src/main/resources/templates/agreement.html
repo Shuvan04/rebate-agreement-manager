@@ -67,7 +67,7 @@
     <h2>History</h2>
     <ol class="history"><li th:each="h : ${history}" th:classappend="${#strings.toLowerCase(h.status)}">
       <strong th:text="${#strings.capitalize(#strings.toLowerCase(h.status))}"></strong>
-      <span class="muted" th:text="${#temporals.format(h.changedAt, 'd MMM yyyy, HH:mm')}"></span>
+      <span class="muted" th:text="${@fmt.time(h.changedAt)}"></span>
       <span class="note" th:if="${h.note}" th:text="${h.note}"></span></li></ol>
   </section>
 </main>
